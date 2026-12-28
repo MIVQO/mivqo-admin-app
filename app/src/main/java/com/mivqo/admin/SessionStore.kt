@@ -35,13 +35,15 @@ class SessionStore(context: Context) {
             .putString("data", Base64.encodeToString(encrypted, Base64.NO_WRAP)).apply()
     }
 
-    fun read(): JSONObject? = try {
-        val ivText = prefs.getString("iv", null) ?: return null
-        val dataText = prefs.getString("data", null) ?: return null
-        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-        cipher.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, Base64.decode(ivText, Base64.NO_WRAP)))
-        JSONObject(String(cipher.doFinal(Base64.decode(dataText, Base64.NO_WRAP))))
-    } catch (_: Exception) { null }
+    fun read(): JSONObject? {
+        return try {
+            val ivText = prefs.getString("iv", null) ?: return null
+            val dataText = prefs.getString("data", null) ?: return null
+            val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+            cipher.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, Base64.decode(ivText, Base64.NO_WRAP)))
+            JSONObject(String(cipher.doFinal(Base64.decode(dataText, Base64.NO_WRAP))))
+        } catch (_: Exception) { null }
+    }
 
     fun clear() { prefs.edit().clear().apply() }
 }
