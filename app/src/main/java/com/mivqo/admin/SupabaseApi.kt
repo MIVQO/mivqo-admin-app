@@ -47,7 +47,7 @@ class SupabaseApi(private val store: SessionStore) {
         val access = result.getString("access_token")
         val refresh = result.getString("refresh_token")
         val user = result.optJSONObject("user") ?: JSONObject(call("/auth/v1/user", token = access))
-        val next = AdminSession(access, refresh, user.getString("id"), user.optString("email").ifBlank { null })
+        val next = AdminSession(access, refresh, user.getString("id"), user.optString("email").takeIf { it.isNotBlank() })
         session = next
         store.save(refresh, next.userId)
         ensureAdmin()
