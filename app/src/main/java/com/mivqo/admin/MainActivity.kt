@@ -299,7 +299,7 @@ private fun ProductListScreen(
     onEdit: (JSONObject) -> Unit, onToggleSoldOut: (JSONObject) -> Unit, onDelete: (JSONObject) -> Unit
 ) {
     Column(Modifier.fillMaxSize().background(Color(0xFFF6F8F6))) {
-        AppHeader("Products", onBack, {})
+        AppHeader("Products", onBack, null)
         LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             item { Button(onClick = onAdd, modifier = Modifier.fillMaxWidth()) { Text("+ Add product") } }
             items(products, key = { it.optString("id") }) { product ->
@@ -324,7 +324,7 @@ private fun ProductListScreen(
 @Composable
 private fun OrdersScreen(orders: List<JSONObject>, busy: Boolean, error: String, onBack: () -> Unit, onOrder: (JSONObject) -> Unit, onRefresh: () -> Unit) {
     Column(Modifier.fillMaxSize().background(Color(0xFFF6F8F6))) {
-        AppHeader("Order Dashboard", onBack, {})
+        AppHeader("Order Dashboard", onBack, null)
         LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             item { Button(onClick = onRefresh, modifier = Modifier.fillMaxWidth()) { Text("Refresh orders") } }
             item { Text(orders.size.toString() + " orders", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
@@ -424,16 +424,16 @@ private fun ProductEditorDialog(product: JSONObject?, categoryNames: List<String
                 if (name.isNotBlank() && amount != null) {
                     val body = JSONObject().put("name", name.trim()).put("price", amount)
                         .put("description", description).put("category", category)
-                        .put("image_url", image.ifBlank { JSONObject.NULL })
+                        .put("image_url", image.takeIf { it.isNotBlank() } ?: JSONObject.NULL)
                         .put("payment_mode", payment).put("return_available", true)
                         .put("return_days", returnDays.toIntOrNull() ?: 6)
                         .put("is_active", active).put("is_sold_out", soldOut).put("product_type", "own")
                     if (product != null) {
                         body.put("image_urls", product.optJSONArray("image_urls") ?: JSONArray())
                         body.put("variants", product.optJSONObject("variants") ?: JSONObject().put("sizes", JSONArray()).put("colors", JSONArray()))
-                        body.put("return_conditions", product.optString("return_conditions").ifBlank { JSONObject.NULL })
-                        body.put("seo_title", product.optString("seo_title").ifBlank { JSONObject.NULL })
-                        body.put("seo_description", product.optString("seo_description").ifBlank { JSONObject.NULL })
+                        body.put("return_conditions", product.optString("return_conditions").takeIf { it.isNotBlank() } ?: JSONObject.NULL)
+                        body.put("seo_title", product.optString("seo_title").takeIf { it.isNotBlank() } ?: JSONObject.NULL)
+                        body.put("seo_description", product.optString("seo_description").takeIf { it.isNotBlank() } ?: JSONObject.NULL)
                     } else {
                         body.put("image_urls", JSONArray()).put("variants", JSONObject().put("sizes", JSONArray()).put("colors", JSONArray()))
                     }
@@ -446,12 +446,12 @@ private fun ProductEditorDialog(product: JSONObject?, categoryNames: List<String
 }
 
 @Composable
-private fun AppHeader(title: String, onBack: () -> Unit, onLogout: () -> Unit) {
+private fun AppHeader(title: String, onBack: () -> Unit, onLogout: (() -> Unit)?) {
     Surface(color = DeepGreen) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, null, tint = Color.White) }
             Text(title, color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-            if (onLogout != {}) IconButton(onClick = onLogout) { Icon(Icons.Default.Logout, null, tint = Color.White) }
+            if (onLogout != null) IconButton(onClick = onLogout) { Icon(Icons.Default.Logout, null, tint = Color.White) }
         }
     }
 }
